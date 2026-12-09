@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CarbonLab — Classificação de Cadeias Carbônicas</title>
+    <style>
+        :root {
+            --bg: #071321;
+            --panel: #0d2033;
+            --panel2: #102940;
+            --line: #1e4058;
+            --text: #e8f4fb;
+            --muted: #8da9bb;
+            --green: #b7ff3c;
+            --cyan: #39d9f2;
+            --red: #ff647c;
+            --gold: #ffd166
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(circle at 15% 0%, #10334b 0, transparent 34%), var(--bg);
+            color: var(--text);
+            font-family: Inter, Roboto, system-ui, -apple-system, Segoe UI, sans-serif;
+            min-height: 100vh
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer
+        }
+
+        .app {
+            max-width: 1180px;
+            margin: auto;
+            padding: 22px
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--green), var(--cyan));
+            display: grid;
+            place-items: center;
+            color: #071321;
+            font-weight: 900;
+            font-size: 22px;
+            box-shadow: 0 0 25px #39d9f244
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            margin: 0;
+            letter-spacing: .3px
+        }
+
+        .brand p {
+            margin: 3px 0 0;
+            color: var(--muted);
+            font-size: 12px
+        }
+
+        .top-pill {
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 8px 13px;
+            color: var(--cyan);
+            font-size: 12px;
+            letter-spacing: .7px
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 16px
+        }
+
+        .stat,
+        .panel {
+            background: linear-gradient(145deg, #10283c, #0b1c2c);
+            border: 1px solid var(--line);
+            border-radius: 17px
+        }
+
+        .stat {
+            padding: 13px 16px
+        }
+
+        .stat small {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .stat strong {
+            display: block;
+            font-size: 21px;
+            margin-top: 4px
+        }
+
+        .hearts {
+            color: #ff647c;
+            letter-spacing: 3px
+        }
+
+        .progress-wrap {
+            padding: 13px 16px;
+            margin-bottom: 16px
+        }
+
+        .progress-top {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 9px
+        }
+
+        .progress {
+            height: 8px;
+            border-radius: 99px;
+            background: #18364b;
+            overflow: hidden
+        }
+
+        .progress>div {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--cyan), var(--green));
+            transition: width .35s
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(320px, .85fr);
+            gap: 16px
+        }
+
+        .panel {
+            padding: 20px
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            color: var(--green);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            font-weight: 800
+        }
+
+        .panel h2 {
+            font-size: 20px;
+            margin: 5px 0
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .molecule-name {
+            font-size: 24px;
+            font-weight: 800;
+            margin: 14px 0 2px
+        }
+
+        .formula {
+            color: var(--cyan);
+            font-family: ui-monospace, monospace;
+            font-size: 14px
+        }
+
+        .molecule-stage {
+            margin-top: 16px;
+            min-height: 300px;
+            background: radial-gradient(ellipse at center, #12324a 0, #0a1a29 70%);
+            border: 1px solid #1c4057;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            padding: 14px;
+            overflow: hidden
+        }
+
+        .molecule-stage svg {
+            width: 100%;
+            max-width: 650px;
+            height: auto;
+            max-height: 340px
+        }
+
+        .atom-label {
+            font-weight: 800;
+            font-size: 16px;
+            text-anchor: middle;
+            dominant-baseline: middle
+        }
+
+        .atom-C {
+            fill: #f3f8fb
+        }
+
+        .atom-O {
+            fill: #ff7777
+        }
+
+        .atom-N {
+            fill: #65a9ff
+        }
+
+        .atom-S {
+            fill: #ffd166
+        }
+
+        .bond {
+            stroke: #d8e8f1;
+            stroke-width: 3;
+            stroke-linecap: round
+        }
+
+        .atom-h {
+            fill: #8ea6b8;
+            font-size: 10px;
+            font-weight: 600
+        }
+
+        .ring-highlight {
+            stroke: var(--green);
+            stroke-width: 1.4;
+            fill: none;
+            opacity: .55;
+            stroke-dasharray: 4 5
+        }
+
+        .legend {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .legend span {
+            display: flex;
+            align-items: center;
+            gap: 5px
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block
+        }
+
+        .dot.c {
+            background: #f3f8fb
+        }
+
+        .dot.o {
+            background: #ff7777
+        }
+
+        .dot.n {
+            background: #65a9ff
+        }
+
+        .dot.s {
+            background: #ffd166
+        }
+
+        .question {
+            margin-bottom: 15px
+        }
+
+        .question-title {
+            font-weight: 750;
+            margin: 0 0 9px;
+            font-size: 13px
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px
+        }
+
+        .option {
+            border: 1px solid #28506a;
+            background: #0a1b2a;
+            color: #c9dce7;
+            padding: 9px 12px;
+            border-radius: 10px;
+            font-size: 12px;
+            transition: .18s
+        }
+
+        .option:hover {
+            border-color: var(--cyan);
+            color: white
+        }
+
+        .option.selected {
+            background: #173b4b;
+            border-color: var(--green);
+            color: var(--green);
+            box-shadow: 0 0 0 1px #b7ff3c22
+        }
+
+        .option:focus-visible,
+        button:focus-visible {
+            outline: 2px solid var(--cyan);
+            outline-offset: 2px
+        }
+
+        .primary {
+            width: 100%;
+            border: 0;
+            border-radius: 12px;
+            padding: 13px;
+            background: linear-gradient(90deg, var(--green), #8eea7b);
+            color: #071321;
+            font-weight: 900;
+            margin-top: 8px;
+            box-shadow: 0 7px 22px #9cff3c20
+        }
+
+        .primary:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px)
+        }
+
+        .secondary {
+            border: 1px solid var(--line);
+            background: #10283b;
+            color: var(--text);
+            padding: 10px 14px;
+            border-radius: 10px
+        }
+
+        .feedback {
+            margin-top: 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            background: #0a1b2a;
+            display: none;
+            font-size: 12px;
+            line-height: 1.55
+        }
+
+        .feedback.show {
+            display: block
+        }
+
+        .feedback.good {
+            border-color: #4a9d66
+        }
+
+        .feedback.bad {
+            border-color: #a64a60
+        }
+
+        .feedback h3 {
+            font-size: 13px;
+            margin: 0 0 7px
+        }
+
+        .result-line {
+            padding: 5px 0;
+            border-top: 1px solid #1b3548
+        }
+
+        .ok {
+            color: var(--green)
+        }
+
+        .no {
+            color: var(--red)
+        }
+
+        .tip {
+            color: #b9d4e3
+        }
+
+        .phase-note {
+            margin-top: 14px;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .overlay {
+            position: fixed;
+            inset: 0;
+            background: #030a12dd;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            z-index: 5
+        }
+
+        .modal {
+            width: min(560px, 100%);
+            background: #0d2033;
+            border: 1px solid #28516b;
+            border-radius: 22px;
+            padding: 28px;
+            text-align: center;
+            box-shadow: 0 25px 80px #0009
+        }
+
+        .modal .big {
+            font-size: 42px
+        }
+
+        .modal h2 {
+            font-size: 25px;
+            margin: 10px 0
+        }
+
+        .modal p {
+            color: var(--muted);
+            line-height: 1.6
+        }
+
+        .final-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 9px;
+            margin: 20px 0
+        }
+
+        .final-stats div {
+            background: #102a40;
+            border-radius: 12px;
+            padding: 12px
+        }
+
+        .final-stats strong {
+            display: block;
+            font-size: 22px;
+            color: var(--green)
+        }
+
+        .final-stats small {
+            font-size: 10px;
+            color: var(--muted);
+            text-transform: uppercase
+        }
+
+        .phase-tag {
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #173a4d;
+            color: var(--cyan);
+            font-size: 10px;
+            font-weight: 800;
+            white-space: nowrap
+        }
+
+        @media(max-width:800px) {
+            .game-grid {
+                grid-template-columns: 1fr
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr)
+            }
+
+            .molecule-stage {
+                min-height: 250px
+            }
+
+            .app {
+                padding: 14px
+            }
+
+            .panel {
+                padding: 16px
+            }
+        }
+
+        @media(max-width:420px) {
+            header {
+                align-items: flex-start
+            }
+
+            .top-pill {
+                font-size: 10px
+            }
+
+            .brand h1 {
+                font-size: 17px
+            }
+
+            .molecule-name {
+                font-size: 21px
+            }
+
+            .option {
+                padding: 9px 10px
+            }
+
+            .stat strong {
+                font-size: 18px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <div class="brand">
+                <div class="logo">C</div>
+                <div>
+                    <h1>CarbonLab</h1>
+                    <p>LABORATÓRIO DE CLASSIFICAÇÃO ORGÂNICA</p>
+                </div>
+            </div>
+            <div class="top-pill">● MODO OFFLINE</div>
+        </header>
+        <section class="stats">
+            <div class="stat"><small>Pontuação</small><strong id="score">0000</strong></div>
+            <div class="stat"><small>Vidas</small><strong class="hearts" id="lives">♥ ♥ ♥</strong></div>
+            <div class="stat"><small>Combo</small><strong id="combo">x0</strong></div>
+            <div class="stat"><small>Questão</small><strong id="counter">1/15</strong></div>
+        </section>
+        <section class="panel progress-wrap">
+            <div class="progress-top"><span id="phase-label">FASE 1 · INICIANTE</span><span id="progress-label">0%
+                    concluído</span></div>
+            <div class="progress">
+                <div id="progress-bar"></div>
+            </div>
+        </section>
+        <main class="game-grid" id="game">
+            <section class="panel">
+                <div class="panel-head">
+                    <div>
+                        <div class="eyebrow">ESTRUTURA EM ANÁLISE</div>
+                        <h2>Observe a molécula</h2>
+                    </div><span class="phase-tag" id="phase-tag">FASE 1</span>
+                </div>
+                <div class="molecule-name" id="mol-name">Etano</div>
+                <div class="formula" id="mol-formula">C₂H₆</div>
+                <div class="molecule-stage" id="drawing" aria-label="Fórmula estrutural da molécula"></div>
+                <div class="legend"><span><i class="dot c"></i> Carbono</span><span><i class="dot o"></i>
+                        Oxigênio</span><span><i class="dot n"></i> Nitrogênio</span><span><i class="dot s"></i>
+                        Enxofre</span><span>— simples · ═ dupla · ≡ tripla</span></div>
+                <div class="phase-note" id="phase-note">Nesta fase, observe se a cadeia é aberta ou fechada e se
+                    apresenta ramificações.</div>
+            </section>
+            <section class="panel">
+                <div class="eyebrow">SUA ANÁLISE</div>
+                <h2>Classifique a cadeia</h2>
+                <p class="muted" style="font-size:12px;margin-top:-4px">Selecione uma alternativa em cada critério.</p>
+                <div id="questions">
+                    <div class="question">
+                        <p class="question-title">1. Fechamento</p>
+                        <div class="options" data-key="closure"><button class="option"
+                                data-value="Aberta">Aberta</button><button class="option"
+                                data-value="Fechada">Fechada</button><button class="option"
+                                data-value="Mista">Mista</button></div>
+                    </div>
+                    <div class="question">
+                        <p class="question-title">2. Disposição</p>
+                        <div class="options" data-key="branch"><button class="option"
+                                data-value="Normal">Normal</button><button class="option"
+                                data-value="Ramificada">Ramificada</button></div>
+                    </div>
+                    <div class="question">
+                        <p class="question-title">3. Tipo de ligação</p>
+                        <div class="options" data-key="bond"><button class="option"
+                                data-value="Saturada">Saturada</button><button class="option"
+                                data-value="Insaturada">Insaturada</button></div>
+                    </div>
+                    <div class="question">
+                        <p class="question-title">4. Natureza dos átomos</p>
+                        <div class="options" data-key="nature"><button class="option"
+                                data-value="Homogênea">Homogênea</button><button class="option"
+                                data-value="Heterogênea">Heterogênea</button></div>
+                    </div>
+                </div>
+                <button class="primary" id="check">Verificar estrutura&nbsp; →</button>
+                <div class="feedback" id="feedback" aria-live="polite"></div>
+                <button class="secondary hidden" id="next" style="width:100%;margin-top:10px">Próxima molécula
+                    →</button>
+            </section>
+        </main>
+    </div>
+    <div class="overlay hidden" id="end-screen">
+        <div class="modal">
+            <div class="big" id="end-icon">🏆</div>
+            <div class="eyebrow">RELATÓRIO DA MISSÃO</div>
+            <h2 id="end-title">Laboratório concluído!</h2>
+            <p id="end-message">Você terminou a sequência de moléculas.</p>
+            <div class="final-stats">
+                <div><strong id="final-score">0</strong><small>Pontos</small></div>
+                <div><strong id="final-rate">0%</strong><small>Taxa de acerto</small></div>
+                <div><strong id="final-correct">0/15</strong><small>Questões perfeitas</small></div>
+            </div><button class="primary" id="restart">Jogar novamente ↻</button>
+        </div>
+    </div>
+    <script>
+        "use strict";
+        const molecules = [
+            { id: "etano", name: "Etano", formula: "C₂H₆", phase: 1, atoms: [["C", 90, 130], ["C", 190, 130]], bonds: [[0, 1, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "A cadeia não forma um ciclo.", branch: "Os carbonos formam uma sequência sem ramificações.", bond: "Há somente ligações simples entre carbonos.", nature: "Não existe heteroátomo entre carbonos da cadeia." } },
+            { id: "propano", name: "Propano", formula: "C₃H₈", phase: 1, atoms: [["C", 65, 145], ["C", 150, 85], ["C", 235, 145]], bonds: [[0, 1, 1], [1, 2, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "A cadeia não forma um ciclo.", branch: "Os três carbonos estão em sequência, sem ramificações.", bond: "Todas as ligações entre carbonos são simples.", nature: "A cadeia contém apenas átomos de carbono." } },
+            { id: "butano", name: "Butano", formula: "C₄H₁₀", phase: 1, atoms: [["C", 45, 145], ["C", 115, 95], ["C", 185, 145], ["C", 255, 95]], bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "A cadeia é aberta.", branch: "Os quatro carbonos estão em uma única sequência.", bond: "Só há ligações simples C–C.", nature: "Não há heteroátomo inserido na cadeia." } },
+            { id: "metilpropano", name: "2-metilpropano", formula: "C₄H₁₀", phase: 1, atoms: [["C", 145, 125], ["C", 65, 125], ["C", 225, 125], ["C", 145, 45]], bonds: [[0, 1, 1], [0, 2, 1], [0, 3, 1]], answer: { closure: "Aberta", branch: "Ramificada", bond: "Saturada", nature: "Homogênea" }, why: { closure: "Não há ciclo: a cadeia é aberta.", branch: "Um carbono central está ligado a três outros carbonos, formando uma ramificação.", bond: "Todas as ligações C–C são simples.", nature: "A estrutura não possui heteroátomo na cadeia." } },
+            { id: "ciclopentano", name: "Ciclopentano", formula: "C₅H₁₀", phase: 1, atoms: [["C", 150, 35], ["C", 260, 110], ["C", 220, 235], ["C", 80, 235], ["C", 40, 110]], bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 0, 1]], answer: { closure: "Fechada", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "Os carbonos formam um anel fechado.", branch: "O anel não apresenta substituintes ou ramificações.", bond: "As ligações C–C do anel são simples.", nature: "O ciclo é formado somente por carbonos." } },
+            { id: "propeno", name: "Propeno", formula: "C₃H₆", phase: 2, atoms: [["C", 65, 145], ["C", 150, 95], ["C", 235, 145]], bonds: [[0, 1, 2], [1, 2, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Insaturada", nature: "Homogênea" }, why: { closure: "A cadeia não forma um ciclo.", branch: "Não há ramificações na sequência de três carbonos.", bond: "Existe uma ligação dupla entre carbonos (C=C), portanto é insaturada.", nature: "Não há heteroátomo entre os carbonos." } },
+            { id: "but1ino", name: "But-1-ino", formula: "C₄H₆", phase: 2, atoms: [["C", 45, 130], ["C", 125, 130], ["C", 205, 130], ["C", 285, 130]], bonds: [[0, 1, 3], [1, 2, 1], [2, 3, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Insaturada", nature: "Homogênea" }, why: { closure: "A cadeia é aberta.", branch: "Os quatro carbonos estão em sequência linear.", bond: "A ligação tripla C≡C caracteriza insaturação.", nature: "A cadeia não possui heteroátomos." } },
+            { id: "butan2ol", name: "Butan-2-ol", formula: "C₄H₁₀O", phase: 2, atoms: [["C", 45, 145], ["C", 115, 95], ["C", 185, 145], ["C", 255, 95], ["O", 115, 25]], bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [1, 4, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "A cadeia carbônica é aberta.", branch: "O esqueleto de carbonos é linear; o oxigênio está ligado como grupo funcional, não como ramificação carbônica.", bond: "Não há ligação dupla ou tripla entre carbonos. A ligação C–O não torna a cadeia insaturada.", nature: "O oxigênio não está entre dois carbonos da cadeia; por isso, a cadeia é homogênea." } },
+            { id: "eter", name: "Éter dimetílico", formula: "C₂H₆O", phase: 2, atoms: [["C", 65, 125], ["O", 150, 125], ["C", 235, 125]], bonds: [[0, 1, 1], [1, 2, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Heterogênea" }, why: { closure: "A cadeia é aberta.", branch: "Há dois carbonos em sequência, sem ramificação.", bond: "Todas as ligações entre carbonos são simples; não há C=C ou C≡C.", nature: "O oxigênio está entre dois carbonos (C–O–C), interrompendo a sequência carbônica: cadeia heterogênea." } },
+            { id: "etanoico", name: "Ácido etanoico", formula: "C₂H₄O₂", phase: 2, atoms: [["C", 65, 125], ["C", 155, 125], ["O", 230, 65], ["O", 230, 185]], bonds: [[0, 1, 1], [1, 2, 2], [1, 3, 1]], answer: { closure: "Aberta", branch: "Normal", bond: "Saturada", nature: "Homogênea" }, why: { closure: "A cadeia é aberta.", branch: "A sequência de carbonos não apresenta ramificações.", bond: "A ligação dupla é C=O, não entre carbonos. Para a classificação da cadeia carbônica, ela permanece saturada.", nature: "Os oxigênios pertencem ao grupo carboxila e não ficam entre dois carbonos da cadeia; ela é homogênea." } },
+            { id: "benzeno", name: "Benzeno", formula: "C₆H₆", phase: 3, atoms: [["C", 150, 30], ["C", 255, 90], ["C", 255, 210], ["C", 150, 270], ["C", 45, 210], ["C", 45, 90]], bonds: [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1]], answer: { closure: "Fechada", branch: "Normal", bond: "Insaturada", nature: "Homogênea" }, why: { closure: "Os seis carbonos formam um anel.", branch: "O anel não apresenta ramificações.", bond: "O anel aromático possui ligações π deslocalizadas, representadas aqui por ligações duplas alternadas; é insaturado.", nature: "O anel é constituído somente por carbonos." } },
+            { id: "piridina", name: "Piridina", formula: "C₅H₅N", phase: 3, atoms: [["N", 150, 30], ["C", 255, 90], ["C", 255, 210], ["C", 150, 270], ["C", 45, 210], ["C", 45, 90]], bonds: [[0, 1, 1], [1, 2, 2], [2, 3, 1], [3, 4, 2], [4, 5, 1], [5, 0, 2]], answer: { closure: "Fechada", branch: "Normal", bond: "Insaturada", nature: "Heterogênea" }, why: { closure: "Os átomos formam um anel fechado.", branch: "O anel não possui ramificações.", bond: "O anel aromático apresenta ligações π deslocalizadas, representadas por duplas alternadas.", nature: "O nitrogênio faz parte do próprio anel, entre carbonos: é um heteroátomo da cadeia." } },
+            { id: "metilciclohexano", name: "Metilciclohexano", formula: "C₇H₁₄", phase: 3, atoms: [["C", 150, 30], ["C", 250, 90], ["C", 250, 210], ["C", 150, 270], ["C", 50, 210], ["C", 50, 90], ["C", 150, 145]], bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [5, 0, 1], [0, 6, 1]], answer: { closure: "Fechada", branch: "Ramificada", bond: "Saturada", nature: "Homogênea" }, why: { closure: "Existe um anel carbônico fechado.", branch: "O carbono extra ligado ao anel representa um grupo metil, portanto há ramificação.", bond: "O anel e a ramificação apresentam apenas ligações simples C–C.", nature: "Todos os átomos que compõem a cadeia são carbonos." } },
+            { id: "etilbenzeno", name: "Etilbenzeno", formula: "C₈H₁₀", phase: 3, atoms: [["C", 150, 35], ["C", 245, 90], ["C", 245, 200], ["C", 150, 255], ["C", 55, 200], ["C", 55, 90], ["C", 335, 35], ["C", 415, 90]], bonds: [[0, 1, 2], [1, 2, 1], [2, 3, 2], [3, 4, 1], [4, 5, 2], [5, 0, 1], [0, 6, 1], [6, 7, 1]], answer: { closure: "Mista", branch: "Ramificada", bond: "Insaturada", nature: "Homogênea" }, why: { closure: "A molécula apresenta uma parte cíclica (anel benzênico) e uma parte aberta (cadeia etil): cadeia mista.", branch: "O anel possui um substituinte etil, caracterizando ramificação.", bond: "O anel aromático apresenta insaturações (ligações π).", nature: "O esqueleto é formado apenas por carbonos; não há heteroátomos." } },
+            { id: "morf olina", name: "Morfolina", formula: "C₄H₉NO", phase: 3, atoms: [["O", 150, 30], ["C", 250, 90], ["N", 250, 210], ["C", 150, 270], ["C", 50, 210], ["C", 50, 90]], bonds: [[0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1], [4, 5, 1], [5, 0, 1]], answer: { closure: "Fechada", branch: "Normal", bond: "Saturada", nature: "Heterogênea" }, why: { closure: "A estrutura forma um anel fechado.", branch: "O anel não apresenta ramificações.", bond: "As ligações entre os átomos do anel são simples.", nature: "Oxigênio e nitrogênio fazem parte do anel, entre carbonos; são heteroátomos da cadeia." } }
+        ];
+        const phases = { 1: { name: "FASE 1 · INICIANTE", note: "Identifique cadeias abertas ou fechadas e observe se o esqueleto de carbonos apresenta ramificações." }, 2: { name: "FASE 2 · INTERMEDIÁRIO", note: "Agora observe também ligações múltiplas entre carbonos e heteroátomos inseridos na cadeia." }, 3: { name: "FASE 3 · DESAFIO CONTRA O TEMPO", note: "Desafio final: analise cadeias aromáticas, cíclicas e mistas. Responda rápido para manter o combo!" } };
+        const keys = ["closure", "branch", "bond", "nature"];
+        let order = [], index = 0, score = 0, lives = 3, combo = 0, correct = 0, answered = 0, locked = false, timer = null, timeLeft = 60;
+        const $ = id => document.getElementById(id);
+        function shuffle(a) { let b = [...a]; for (let i = b.length - 1; i > 0; i--) { let j = Math.floor(Math.random() * (i + 1));[b[i], b[j]] = [b[j], b[i]] } return b }
+        function phaseMolecules() { return order.map(id => molecules.find(m => m.id === id)) }
+        function current() { return molecules.find(m => m.id === order[index]) }
+        function subscript(s) { return s.replace(/[0-9]/g, n => "₀₁₂₃₄₅₆₇₈₉"[+n]) }
+        function drawMol(m) {
+            const atoms = m.atoms, bonds = m.bonds, minX = Math.min(...atoms.map(a => a[1])) - 38, maxX = Math.max(...atoms.map(a => a[1])) + 38, minY = Math.min(...atoms.map(a => a[2])) - 35, maxY = Math.max(...atoms.map(a => a[2])) + 35;
+            const w = maxX - minX, h = maxY - minY;
+            let svg = `<svg viewBox="${minX} ${minY} ${w} ${h}" role="img" aria-label="Estrutura de ${m.name}">`;
+            for (const [a, b, order] of bonds) {
+                let A = atoms[a], B = atoms[b], dx = B[1] - A[1], dy = B[2] - A[2], len = Math.hypot(dx, dy), px = -dy / len, py = dx / len, offset = order === 3 ? 5 : 4;
+                for (let k = 0; k < order; k++) { let shift = (k - (order - 1) / 2) * offset; let x1 = A[1] + dx / len * 15 + px * shift, y1 = A[2] + dy / len * 15 + py * shift, x2 = B[1] - dx / len * 15 + px * shift, y2 = B[2] - dy / len * 15 + py * shift; svg += `<line class="bond" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>` }
+            }
+            const valence = { C: 4, O: 2, N: 3, S: 2 }, used = atoms.map(() => 0);
+            for (const [a, b, o] of bonds) { used[a] += o; used[b] += o }
+            atoms.forEach((a, i) => { let [el, x, y] = a, hyd = Math.max(0, (valence[el] || 0) - used[i]); let cls = "atom-" + el; svg += `<text class="atom-label ${cls}" x="${x}" y="${y}">${el}</text>`; if (hyd > 0) { let hx = x + 13, hy = y + 17; svg += `<text class="atom-h" x="${hx}" y="${hy}">H${hyd > 1 ? hyd : ""}</text>` } });
+            svg += "</svg>"; $("drawing").innerHTML = svg;
+        }
+        function render() {
+            let m = current(); locked = false;
+            if (m.phase === 3 && timer === null) { timeLeft = 60; $("phase-tag").textContent = "FASE 3 · 60s"; timer = setInterval(() => { timeLeft--; $("phase-tag").textContent = "FASE 3 · " + timeLeft + "s"; if (timeLeft <= 0) { clearInterval(timer); timer = null; finish() } }, 1000) }
+            $("mol-name").textContent = m.name; $("mol-formula").textContent = subscript(m.formula); drawMol(m);
+            let phase = m.phase; $("phase-label").textContent = phases[phase].name; $("phase-tag").textContent = "FASE " + phase; $("phase-note").textContent = phases[phase].note;
+            let inPhase = order.slice(0, index + 1).filter(id => molecules.find(x => x.id === id).phase === phase).length;
+            let totalPhase = order.filter(id => molecules.find(x => x.id === id).phase === phase).length;
+            $("counter").textContent = (index + 1) + "/" + order.length; $("progress-label").textContent = Math.round(index / order.length * 100) + "% concluído"; $("progress-bar").style.width = (index / order.length * 100) + "%";
+            document.querySelectorAll(".option").forEach(b => { b.classList.remove("selected"); b.disabled = false });
+            $("feedback").className = "feedback"; $("feedback").innerHTML = ""; $("next").classList.add("hidden"); $("check").classList.remove("hidden");
+            $("score").textContent = String(score).padStart(4, "0"); $("lives").textContent = "♥ ".repeat(lives).trim() || "—"; $("combo").textContent = "x" + combo;
+        }
+        document.querySelectorAll(".options").forEach(group => group.addEventListener("click", e => { let b = e.target.closest(".option"); if (!b || locked) return; group.querySelectorAll(".option").forEach(x => x.classList.remove("selected")); b.classList.add("selected") }));
+        function sound(ok) { try { let ctx = new (window.AudioContext || window.webkitAudioContext)(), o = ctx.createOscillator(), g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type = "sine"; o.frequency.setValueAtTime(ok ? 660 : 190, ctx.currentTime); o.frequency.exponentialRampToValueAtTime(ok ? 990 : 120, ctx.currentTime + .16); g.gain.setValueAtTime(.08, ctx.currentTime); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + .22); o.start(); o.stop(ctx.currentTime + .23); o.onended = () => ctx.close() } catch (e) { } }
+        function explain(m, key, chosen) { let expected = m.answer[key], label = { closure: "Fechamento", branch: "Disposição", bond: "Tipo de ligação", nature: "Natureza dos átomos" }[key]; return `<div class="result-line"><b class="${chosen === expected ? "ok" : "no"}">${chosen === expected ? "✓" : "✕"} ${label}: ${chosen || "não selecionado"} — ${expected}.</b><br><span class="tip">${m.why[key]}</span></div>` }
+        $("check").addEventListener("click", () => {
+            if (locked) return; let m = current(), selected = {}; keys.forEach(k => { selected[k] = document.querySelector(`.options[data-key="${k}"] .selected`)?.dataset.value || "" });
+            let missing = keys.filter(k => !selected[k]); if (missing.length) { $("feedback").className = "feedback show bad"; $("feedback").innerHTML = "<h3>Complete os quatro critérios.</h3>Selecione uma resposta em cada grupo antes de verificar."; return }
+            locked = true; answered++; let hits = keys.filter(k => selected[k] === m.answer[k]).length, perfect = hits === 4;
+            if (perfect) { combo++; correct++; let points = 100 + Math.min(combo - 1, 5) * 20; score += points; sound(true); $("feedback").className = "feedback show good"; $("feedback").innerHTML = `<h3 class="ok">✓ Excelente! ${points} pontos${combo > 1 ? " · combo x" + combo : ""}</h3>` + keys.map(k => explain(m, k, selected[k])).join("") }
+            else { combo = 0; lives--; sound(false); $("feedback").className = "feedback show bad"; $("feedback").innerHTML = `<h3 class="no">Você acertou ${hits} de 4 critérios.</h3>` + keys.map(k => explain(m, k, selected[k])).join("") }
+            $("score").textContent = String(score).padStart(4, "0"); $("lives").textContent = "♥ ".repeat(lives).trim() || "—"; $("combo").textContent = "x" + combo;
+            document.querySelectorAll(".option").forEach(b => { b.disabled = true; let k = b.closest(".options").dataset.key; if (b.dataset.value === m.answer[k]) b.style.borderColor = "#76d99a"; else if (b.classList.contains("selected")) b.style.borderColor = "#ff647c" });
+            $("check").classList.add("hidden"); $("next").classList.remove("hidden"); $("next").textContent = index === order.length - 1 || lives <= 0 ? "Ver resultado →" : "Próxima molécula →";
+        });
+        $("next").addEventListener("click", () => { if (index === order.length - 1 || lives <= 0) { finish(); return } index++; render() });
+        function finish() { clearInterval(timer); $("end-screen").classList.remove("hidden"); let rate = answered ? Math.round(correct / answered * 100) : 0; $("final-score").textContent = score; $("final-rate").textContent = rate + "%"; $("final-correct").textContent = correct + "/" + answered; $("end-icon").textContent = lives > 0 ? "🏆" : "🧪"; $("end-title").textContent = lives > 0 ? "Laboratório concluído!" : "Fim de jogo"; $("end-message").textContent = lives > 0 ? "Você completou as moléculas disponíveis. Revise as explicações para consolidar o conteúdo." : "Suas três vidas acabaram. Continue estudando e tente novamente para melhorar seu resultado." }
+        function start() { if (timer) { clearInterval(timer); timer = null } order = [1, 2, 3].flatMap(p => shuffle(molecules.filter(m => m.phase === p).map(m => m.id))); index = 0; score = 0; lives = 3; combo = 0; correct = 0; answered = 0; timeLeft = 60; $("end-screen").classList.add("hidden"); render() }
+        $("restart").addEventListener("click", start);
+        start();
+    </script>
+</body>
+
+</html>
